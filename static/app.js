@@ -1,6 +1,6 @@
 /* Choosing a topic saves it at once, and the reply being written is never lost.
    Every page also works without this file. */
-const sorting = document.querySelector("[data-sorting]");
+const sorting = document.querySelector("#sorting");
 const reply = document.querySelector("#reply");
 
 if (sorting) {

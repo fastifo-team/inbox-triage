@@ -95,7 +95,7 @@ def make_app(
             ctx.req.session["said"] = {"what": "said.too_late", "id": row["id"]}
         # The message may have left the topic being looked at: then show them all.
         topic = topic if topic == form.get("topic") else ""
-        return web.redirect(web.with_query(f"/messages/{row['id']}", topic=topic))
+        return web.redirect(web.with_query(f"/messages/{row['id']}", topic=topic) + "#sorting")  # a phone stays there
 
     @app.post("/messages/{id:int}/answer")
     @page

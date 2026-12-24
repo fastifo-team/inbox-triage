@@ -108,8 +108,8 @@ def mailbox(ctx: Context, rows: list, row, topic: str = "", opened: bool = False
     t, done = ctx.t, bool(row) and row["status"] != "open"
     section = "nav.done" if done or ctx.req.path == "/done" else "nav.open"
     body = tpl(
-        '<div class="mailbox{opened}"><div class="list">{topics}{groups}</div>{sheet}</div>',
-        opened=" opened" if opened else "",
+        '<div class="mailbox{opened}"><h1 class="unseen">{h}</h1><div class="list">{topics}{groups}</div>{sheet}</div>',
+        opened=" opened" if opened else "", h=t(section),
         topics=_topics(ctx, topic) if section == "nav.open" else "",
         groups=_groups(ctx, rows, row, topic, section), sheet=_sheet(ctx, row, topic, problem) if row else "",
     )
@@ -172,7 +172,7 @@ def _sheet(ctx: Context, row, topic: str, problem: str) -> Safe:
     if row["urgency"] != row["proposed_urgency"]:
         marks = [(w, kind) for w, kind in marks if kind == "what"]
     return tpl(
-        '<article class="letter"><a class="back" href="{list}">{back}{all}</a><h1>{subject}</h1>'
+        '<article class="letter"><a class="back" href="{list}">{back}{all}</a><h2>{subject}</h2>'
         '<p class="from"><strong>{name}</strong> {email}<br><time>{date}</time></p>'
         '<div class="body">{body}</div>{order}</article>'
         '<div class="side">{side}</div>',
@@ -222,7 +222,7 @@ def _sorting(ctx: Context, row, unsure: bool, topic: str) -> Safe:
         ]
 
     return tpl(
-        '<form class="sorting" method="post" action="/messages/{id}/sort" data-sorting>{csrf}'
+        '<form class="sorting" id="sorting" method="post" action="/messages/{id}/sort">{csrf}'
         '<input type="hidden" name="from" value="{from_}">{unsure}'
         '<fieldset class="what"><legend>{what}</legend><div>{topics}</div></fieldset>'
         '<fieldset class="when"><legend>{when}</legend><div>{urgencies}</div></fieldset>'

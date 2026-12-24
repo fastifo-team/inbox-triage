@@ -98,8 +98,10 @@ class AppTest(unittest.TestCase):
     def test_sorting_by_hand_writes_another_draft(self):
         self.receive("Please call me about the order")
         self.assertIn("Not enough clues", self.visitor.get("/messages/1").text)
-        self.visitor.post("/messages/1/sort", {"topic": "invoice", "urgency": "week"})
+        answer = self.visitor.post("/messages/1/sort", {"topic": "invoice", "urgency": "week"})
+        self.assertEqual(answer.location, "/messages/1#sorting", "a phone stays where the choice was made")
         page = self.visitor.get("/messages/1").text
+        self.assertIn('id="sorting"', page)
         self.assertNotIn("Not enough clues", page)
         self.assertIn("Goes to the accounts department.", page)
         self.assertIn("Our accounts department is checking", page)
