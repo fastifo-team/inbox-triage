@@ -79,7 +79,7 @@ Du Python, avec sa seule bibliothèque standard, et la bibliothèque officielle 
 | [demo.py](demo.py) | Les messages inventés |
 | [web.py](web.py), [i18n.py](i18n.py) | La petite base commune à nos démonstrations |
 
-`python3 -m unittest` lance les 59 tests.
+`python3 -m unittest` lance les 60 tests.
 
 ## Contact
 

@@ -3,6 +3,7 @@ import string
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from datetime import datetime
 from email import message_from_bytes, policy
 from pathlib import Path
@@ -25,7 +26,7 @@ class AppTest(unittest.TestCase):
         self.folder = Path(folder.name)
         self.db = triage.connect(self.folder / "messages.db")
         self.addCleanup(self.db.close)
-        self.db.executescript(triage.SCHEMA)
+        triage.create_tables(self.db)
         self.db.execute("INSERT INTO orders VALUES (4821, 'an oak table', 'une table en chêne', 'on_the_way', '2026-12-24')")
         self.app = app.make_app(self.folder, b"secret for the tests", clock=lambda: NOW)
         self.visitor = self.visit()
@@ -228,6 +229,14 @@ class AppTest(unittest.TestCase):
                 self.assertEqual(page.status, 200, url)
                 self.assertIn(title, page.text)
         self.assertEqual(client.get("/messages/99").status, 404)
+
+    def test_a_first_start_that_is_interrupted_starts_again_from_nothing(self):
+        with mock.patch("triage.answer", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            app.open_folder(self.folder / "demo", NOW)
+        app.open_folder(self.folder / "demo", NOW)
+        with closing(triage.connect(self.folder / "demo" / "messages.db")) as db:
+            states = [row["status"] for row in db.execute("SELECT status FROM messages")]
+        self.assertEqual([states.count(state) for state in ("open", "answered", "closed")], [13, 2, 1])
 
     def test_every_text_has_two_languages_with_the_same_blanks(self):
         def blanks(text):

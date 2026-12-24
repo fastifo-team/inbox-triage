@@ -79,7 +79,7 @@ Python, with its standard library only, and Anthropic's official library if you 
 | [demo.py](demo.py) | The invented messages |
 | [web.py](web.py), [i18n.py](i18n.py) | The small base shared by our demonstrations |
 
-`python3 -m unittest` runs the 59 tests.
+`python3 -m unittest` runs the 60 tests.
 
 ## Contact
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
@@ -158,17 +159,17 @@ def _rules_figures() -> list[evaluate.Result]:
 def open_folder(folder: Path, now: datetime, sort: engines.Sort = rules_engine.sort) -> None:
     """Create the database, and the invented mailbox the first time."""
     folder.mkdir(parents=True, exist_ok=True)
-    conn = triage.connect(folder / "messages.db")
-    conn.executescript(triage.SCHEMA)
-    if not conn.execute("SELECT 1 FROM orders").fetchone():
-        demo.fill(conn, now, sort, folder / "outbox")
-    conn.close()
+    with closing(triage.connect(folder / "messages.db")) as conn:
+        triage.create_tables(conn)
+        with triage.transaction(conn):  # interrupted in the middle, it starts again from nothing
+            if not conn.execute("SELECT 1 FROM orders").fetchone():
+                demo.fill(conn, now, sort, folder / "outbox")
 
 
 def import_folder(conn, source: Path, sort: engines.Sort) -> tuple[int, list[str]]:
     """Read every .eml file. One that cannot be read is named, and does not stop the others."""
     added, unreadable = 0, []
-    for path in sorted(source.glob("*.eml")):
+    for path in sorted(source.glob("*.eml"), key=lambda path: path.name.lower()):  # the same order on every system
         try:
             added += triage.receive(conn, path.read_bytes(), sort) is not None
         except (ValueError, LookupError, OSError) as problem:
